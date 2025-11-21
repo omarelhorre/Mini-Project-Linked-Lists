@@ -12,7 +12,7 @@ typedef struct list{
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-list* initList(){
+list* initList(void){
     list* liste;
     liste = malloc(sizeof(list));
     if(liste == NULL) exit(EXIT_FAILURE);
@@ -69,17 +69,13 @@ void insertFin(list* liste, int val){
     }
 }
 
-void insertPos(list* liste, int val){
-    int pos;
+void insertPos(list* liste, int val,int pos){
     if(liste->head == NULL){
         insertDebut(liste,val);
         return;
     }
     else{
         node* courant;
-        do{
-        printf("entrer apres quelle position vous voulez insere l'element : ");
-        scanf("%d",&pos);}while(pos>liste->nef || pos<0);
         courant = liste->head;
         for(int i = 0; i<pos-1; i++) courant = courant->next;
         if(pos == liste->nef){
@@ -198,23 +194,28 @@ void afficherListe(list* liste){
     node* ptr;
     ptr = liste->head;
     do{
-        printf("%d",ptr->data);
+        printf("%d ",ptr->data);
         ptr = ptr->next;
     } while (ptr != liste->head);
 
 }
 
-viderListe(list* liste)
+void viderListe(list* liste)
 {
+    if(liste == NULL){
+        printf("Liste inexistant");
+        return;
+    }
     node* ptr;
-    node*preced;
+    node* preced;
     ptr = liste->head;
     do {
         preced = ptr;
         ptr = ptr->next;
         free(preced);
-    }while(ptr != NULL);
+    }while(ptr != liste->head);
     liste->head = NULL;
     liste->tail = NULL;
     liste->nef = 0;
+    return;
 }
