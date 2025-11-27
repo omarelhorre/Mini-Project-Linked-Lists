@@ -1,4 +1,7 @@
-// Definition des fonctions 
+// Definition des fonctions
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h> 
 typedef struct node {
     int data;
     struct node* next;
@@ -9,9 +12,6 @@ typedef struct list{
     node* tail;
     int nef;
 }list;
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 list* initList(void){
     list* liste;
     liste = malloc(sizeof(list));
@@ -24,6 +24,7 @@ list* initList(void){
 
 void insertDebut(list* liste, int val){
     node* elem = malloc(sizeof(node));
+    if(elem == NULL) exit(EXIT_FAILURE);
     if (liste->head == NULL ){
         elem->next = elem;
         elem -> prev = elem;
@@ -48,6 +49,7 @@ void insertDebut(list* liste, int val){
 
 void insertFin(list* liste, int val){
     node* elem = malloc(sizeof(node));
+    if(elem == NULL) exit(EXIT_FAILURE);
     if (liste->tail == NULL ){
         elem->next = elem;
         elem -> prev = elem;
@@ -70,6 +72,10 @@ void insertFin(list* liste, int val){
 }
 
 void insertPos(list* liste, int val,int pos){
+    if (pos < 0 || pos > liste->nef){
+        printf("position invalide\n");
+        return;
+    }
     if(liste->head == NULL){
         insertDebut(liste,val);
         return;
@@ -156,18 +162,22 @@ void deleteFin(list* liste){
 }
 
 void deletePos(list* liste, int pos){
+    if (pos < 0 || pos >= liste->nef){
+        printf("position invalide\n");
+        return;
+    }
     if(liste ->nef == 0){
-        printf("liste vide");
+        printf("liste vide\n");
         return;
     }
     if (pos == 0){
         deleteDebut(liste);
         return;
     }
-    else if (pos == liste->nef){
+    else if (pos == liste->nef-1){
         deleteFin(liste);
         return;
-    }
+    } // car courant suivant suivant n existe pas dans ma logique
     else{
         node* courant;
         courant = liste->head;
@@ -188,7 +198,7 @@ void deletePos(list* liste, int pos){
 void afficherListe(list* liste){
     if(liste->head == NULL)
     {
-        printf("liste vide");
+        printf("liste vide\n");
         return;
     }
     node* ptr;
@@ -203,9 +213,13 @@ void afficherListe(list* liste){
 void viderListe(list* liste)
 {
     if(liste == NULL){
-        printf("Liste inexistant");
+        printf("Liste inexistant\n");
         return;
     }
+    if(liste->nef == 0){
+        printf("liste vide\n");
+        return;
+    } // car dans le traitement suivant ptr suivant est inexistant ce qui peut poser des problemes
     node* ptr;
     node* preced;
     ptr = liste->head;

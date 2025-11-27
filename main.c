@@ -1,7 +1,7 @@
 #include "libraries.h"
 #include <stdio.h>
 #include <stdlib.h>
-void main(void)
+int main(void)
 {
     //les printf sont pour suivre l'evoulution de chaque ajout synthatiquement
 list* liste= initList();
@@ -16,6 +16,7 @@ afficherListe(liste);
 insertPos(liste,1,1);
 printf("\n");
 afficherListe(liste);
+
 
 insertDebut(liste,8);
 printf("\n");
@@ -48,4 +49,5 @@ afficherListe(liste);
 
 viderListe(liste);
 printf("\nListe vide avec succees");
+return 0;
 }

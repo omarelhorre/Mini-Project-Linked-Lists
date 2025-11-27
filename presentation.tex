@@ -1,0 +1,768 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pdfpages}
+
+% Page setup
+\geometry{margin=2.5cm}
+
+% Code listing style
+\definecolor{codeblue}{RGB}{0,102,204}
+\definecolor{codegreen}{RGB}{0,153,0}
+\definecolor{codegray}{RGB}{128,128,128}
+\definecolor{backcolor}{RGB}{245,245,250}
+
+\lstdefinestyle{myCstyle}{
+    language=C,
+    backgroundcolor=\color{backcolor},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{red},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{codeblue}
+}
+
+\title{Implémentation d'une Liste Doublement Chaînée Circulaire en C}
+\author{OMAR EL HORRE}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Ce document présente l'implémentation d'une liste doublement chaînée circulaire en C. Ce mini-projet a été réalisé dans le cadre du module de Structures de Données, sous la supervision du professeur Imane Hachchane.
+
+Le code source complet de ce projet est disponible sur GitHub : \url{https://github.com/omarelhorre/Mini-Project-Linked-Lists}
+
+\newpage
+
+\section{Énoncé - Partie 3 : Liste Circulaire Doublement Chaînée}
+
+Une liste doublement chaînée contient des nœuds reliés par deux pointeurs :
+\begin{itemize}
+    \item \texttt{prev} (pointeur vers le précédent)
+    \item \texttt{next} (pointeur vers le suivant)
+\end{itemize}
+
+Dans une liste circulaire, le dernier élément pointe sur le premier, et le premier pointe sur le dernier, ce qui permet de parcourir la liste indéfiniment dans les deux sens. Ainsi, il n'y a pas de NULL dans les liens internes.
+
+\begin{figure}[h]
+\centering
+% Extrait de la figure 3 du TP7.pdf - Liste circulaire doublement chaînée
+% Pour inclure l'image, utilisez : \includegraphics[page=1, width=0.8\textwidth]{TP7.pdf}
+% ou extrayez la figure et utilisez : \includegraphics[width=0.8\textwidth]{figure3.png}
+\caption{Liste circulaire doublement chaînée (Figure 3 du TP7)}
+\label{fig:liste_circulaire}
+\end{figure}
+
+\subsection{Objectifs}
+
+\begin{enumerate}
+    \item Déclarer la structure d'un nœud nommé \texttt{node} contenant :
+    \begin{itemize}
+        \item un champ entier \texttt{data}
+        \item un pointeur vers le nœud suivant (\texttt{next})
+        \item un pointeur vers le nœud précédent (\texttt{prev})
+    \end{itemize}
+    
+    \begin{lstlisting}[style=myCstyle, caption=Structure node]
+typedef struct node {
+    int data;
+    struct node* next;
+    struct node* prev;
+}node;
+    \end{lstlisting}
+    
+    \item Déclarer une structure \texttt{list} contenant :
+    \begin{itemize}
+        \item un pointeur vers la tête (\texttt{head})
+        \item un pointeur vers la queue (\texttt{tail})
+        \item un entier \texttt{nef} indiquant la taille de la liste
+    \end{itemize}
+    
+    \begin{lstlisting}[style=myCstyle, caption=Structure list]
+typedef struct list{
+    node* head;
+    node* tail;
+    int nef;
+}list;
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{initList} qui initialise une liste vide. Lors de l'initialisation, la liste est vide : \texttt{head = NULL}, \texttt{tail = NULL}, \texttt{nef = 0}.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction initList]
+list* initList(void){
+    list* liste;
+    liste = malloc(sizeof(list));
+    if(liste == NULL) exit(EXIT_FAILURE);
+    liste->head = NULL;
+    liste->tail = NULL;
+    liste->nef = 0;
+    return liste;
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{insertDebut} qui insère un élément au début. Créer un nouveau nœud. Si la liste est vide $\rightarrow$ le nœud pointe sur lui-même (\texttt{next = prev = lui-même}). Sinon $\rightarrow$ ajuster tête, queue et les pointeurs correctement.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction insertDebut]
+void insertDebut(list* liste, int val){
+    node* elem = malloc(sizeof(node));
+    if(elem == NULL) exit(EXIT_FAILURE);
+    if (liste->head == NULL ){
+        elem->next = elem;
+        elem -> prev = elem;
+        liste->head =elem;
+        liste->tail = elem;
+        elem->data = val;
+        liste->nef ++;
+        return;
+    }
+    else{
+        elem->next = liste->head;
+        elem->prev = liste->tail;
+        liste->head->prev = elem;
+        liste->tail->next = elem;
+        liste->head = elem;
+        elem->data = val;
+        liste->nef ++;
+        return;
+    }
+    
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{insertFin} qui insère un élément à la fin. Similaire à l'insertion au début, mais on met à jour queue.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction insertFin]
+void insertFin(list* liste, int val){
+    node* elem = malloc(sizeof(node));
+    if(elem == NULL) exit(EXIT_FAILURE);
+    if (liste->tail == NULL ){
+        elem->next = elem;
+        elem -> prev = elem;
+        liste->head =elem;
+        liste->tail = elem;
+        elem->data = val;
+        liste->nef ++;
+        return;
+    }
+    else{
+        liste->tail->next = elem;
+        elem->next = liste->head;
+        elem->prev = liste->tail;
+        liste->tail = elem;
+        elem->data = val;
+        liste->head->prev = elem;
+        liste->nef ++;
+        return;
+    }
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{insertPos} qui insère un élément à la position \texttt{pos} ($0 \leq$ pos $\leq$ nef). Gérer le cas où pos est invalide.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction insertPos]
+void insertPos(list* liste, int val,int pos){
+    if (pos < 0 || pos > liste->nef){
+        printf("position invalide");
+        return;
+    }
+    if(liste->head == NULL){
+        insertDebut(liste,val);
+        return;
+    }
+    else{
+        node* courant;
+        courant = liste->head;
+        for(int i = 0; i<pos-1; i++) courant = courant->next;
+        if(pos == liste->nef){
+            insertFin(liste,val);
+            return;
+        }
+        else if(pos == 0){
+            insertDebut(liste,val);
+            return;
+        }
+        else{
+            node* elem = malloc(sizeof(node));
+            if(elem == NULL) exit(EXIT_FAILURE);
+            elem->prev = courant;
+            elem->next = courant->next;
+            courant->next->prev = elem;
+            courant->next = elem;
+            elem->data = val;
+            liste->nef++;
+            return;
+        }
+    }
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{deleteDebut} qui supprime le premier élément. Mettre tête sur le suivant et ajuster précédent et \texttt{tail->next}.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction deleteDebut]
+void deleteDebut(list* liste){
+    node* precedent;
+    node* current;
+    current = liste->head;
+    precedent = current;
+    if(liste->nef == 0){
+        printf("liste vide\n");
+        return;
+    }
+    else if(liste->nef == 1){
+        free(current);
+        liste->nef --;
+        liste->tail = NULL;
+        liste->head = NULL;
+
+    }
+    else{
+        current = current->next;
+        liste->tail->next = current;
+        current->prev = liste->tail;
+        liste->head = current;
+        liste->nef --;
+        free(precedent);
+        return;
+    }
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{deleteFin} qui supprime le dernier élément. Déplacer queue vers l'élément précédent.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction deleteFin]
+void deleteFin(list* liste){
+    node* precedent;
+    node* current;
+    current = liste->tail;
+    precedent = current;
+    if(liste->nef == 0){
+        printf("liste vide\n");
+        return;
+    }
+    else if(liste->nef == 1){
+        free(current);
+        liste->nef --;
+        liste->tail = NULL;
+        liste->head = NULL;
+
+    }
+    else{
+        current = current->prev;
+        current->next = liste->head;
+        liste->tail = current;
+        liste->head->prev = current;
+        liste->nef --;
+        free(precedent);
+        return;
+    }
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{deletePos} qui supprime l'élément à la position \texttt{pos}. Parcourir jusqu'à la position, puis supprimer le nœud en reliant son précédent et son suivant.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction deletePos]
+void deletePos(list* liste, int pos){
+    if (pos < 0 || pos >= liste->nef){
+        printf("position invalide");
+        return;
+    }
+    if(liste ->nef == 0){
+        printf("liste vide");
+        return;
+    }
+    if (pos == 0){
+        deleteDebut(liste);
+        return;
+    }
+    else if (pos == liste->nef-1){
+        deleteFin(liste);
+        return;
+    } // car courant suivant suivant n existe pas dans ma logique
+    else{
+        node* courant;
+        courant = liste->head;
+        for (int i=0 ; i<pos-1; i++)
+        {
+            courant = courant->next;
+
+        }
+        node* Del;
+        Del = courant->next;
+        courant->next->next->prev = courant;
+        courant->next = courant->next->next;
+        liste->nef --;
+        free(Del);
+    }
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{afficherListe} qui affiche les éléments de la liste dans l'ordre.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction afficherListe]
+void afficherListe(list* liste){
+    if(liste->head == NULL)
+    {
+        printf("liste vide");
+        return;
+    }
+    node* ptr;
+    ptr = liste->head;
+    do{
+        printf("%d ",ptr->data);
+        ptr = ptr->next;
+    } while (ptr != liste->head);
+
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{viderListe} qui supprime tous les éléments et réinitialise la liste.
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction viderListe]
+void viderListe(list* liste)
+{
+    if(liste == NULL){
+        printf("Liste inexistant");
+        return;
+    }
+    if(liste->nef == 0){
+        printf("liste vide");
+        return;
+    } // car dans le traitement suivant ptr suivant est inexistant ce qui peut poser des problemes
+    node* ptr;
+    node* preced;
+    ptr = liste->head;
+    do {
+        preced = ptr;
+        ptr = ptr->next;
+        free(preced);
+    }while(ptr != liste->head);
+    liste->head = NULL;
+    liste->tail = NULL;
+    liste->nef = 0;
+    return;
+}
+    \end{lstlisting}
+    
+    \item Écrire une fonction \texttt{main} qui :
+    \begin{itemize}
+        \item Crée une liste vide.
+        \item Ajoute quelques éléments au début, à la fin et au milieu.
+        \item Affiche la liste.
+        \item Supprime un élément au début, à la fin et au milieu.
+        \item Affiche à nouveau la liste.
+        \item Vide la liste et affiche un message de confirmation.
+    \end{itemize}
+    
+    \begin{lstlisting}[style=myCstyle, caption=Fonction main]
+#include "libraries.h"
+#include <stdio.h>
+#include <stdlib.h>
+int main(void)
+{
+    //les printf sont pour suivre l'evoulution de chaque ajout synthatiquement
+list* liste= initList();
+insertDebut(liste,4);
+printf("\n");
+afficherListe(liste);
+
+insertFin(liste,0);
+printf("\n");
+afficherListe(liste);
+
+insertPos(liste,1,1);
+printf("\n");
+afficherListe(liste);
+
+
+insertDebut(liste,8);
+printf("\n");
+afficherListe(liste);
+
+insertFin(liste,4);
+printf("\n");
+afficherListe(liste);
+
+insertDebut(liste,7);
+printf("\n");
+afficherListe(liste);
+
+insertPos(liste,9,3);
+printf("\n");
+// affichage de la liste demandé dans l'excercice
+afficherListe(liste);
+
+
+printf("\n");
+deleteDebut(liste);
+printf("\n");
+afficherListe(liste);
+deletePos(liste,3);
+printf("\n");
+afficherListe(liste);
+deleteFin(liste);
+printf("\n");
+afficherListe(liste);
+
+viderListe(liste);
+printf("\nListe vide avec succees");
+return 0;
+}
+    \end{lstlisting}
+\end{enumerate}
+
+\newpage
+
+\section{Code Source Complet}
+
+\subsection{Fichier d'en-tête : libraries.h}
+
+\begin{lstlisting}[style=myCstyle, caption=Fichier d'en-tête avec les définitions de structures et déclarations de fonctions]
+typedef struct node {
+    int data;
+    struct node* next;
+    struct node* prev;
+}node;
+typedef struct list{
+    node* head;
+    node* tail;
+    int nef;
+}list;
+
+list* initList(void);
+void insertDebut(list* liste, int val);
+void insertFin(list* liste, int val);
+void insertPos(list* liste, int val, int pos);
+void deleteDebut(list* liste);
+void deleteFin(list* liste);
+void deletePos(list* liste, int pos);
+void afficherListe(list* liste);
+void viderListe(list* liste);
+\end{lstlisting}
+
+\subsection{Fichier d'implémentation : libraries.c}
+
+\begin{lstlisting}[style=myCstyle, caption=Implémentation complète de toutes les opérations sur la liste]
+// Definition des fonctions
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h> 
+typedef struct node {
+    int data;
+    struct node* next;
+    struct node* prev;
+}node;
+typedef struct list{
+    node* head;
+    node* tail;
+    int nef;
+}list;
+list* initList(void){
+    list* liste;
+    liste = malloc(sizeof(list));
+    if(liste == NULL) exit(EXIT_FAILURE);
+    liste->head = NULL;
+    liste->tail = NULL;
+    liste->nef = 0;
+    return liste;
+}
+
+void insertDebut(list* liste, int val){
+    node* elem = malloc(sizeof(node));
+    if(elem == NULL) exit(EXIT_FAILURE);
+    if (liste->head == NULL ){
+        elem->next = elem;
+        elem -> prev = elem;
+        liste->head =elem;
+        liste->tail = elem;
+        elem->data = val;
+        liste->nef ++;
+        return;
+    }
+    else{
+        elem->next = liste->head;
+        elem->prev = liste->tail;
+        liste->head->prev = elem;
+        liste->tail->next = elem;
+        liste->head = elem;
+        elem->data = val;
+        liste->nef ++;
+        return;
+    }
+    
+}
+
+void insertFin(list* liste, int val){
+    node* elem = malloc(sizeof(node));
+    if(elem == NULL) exit(EXIT_FAILURE);
+    if (liste->tail == NULL ){
+        elem->next = elem;
+        elem -> prev = elem;
+        liste->head =elem;
+        liste->tail = elem;
+        elem->data = val;
+        liste->nef ++;
+        return;
+    }
+    else{
+        liste->tail->next = elem;
+        elem->next = liste->head;
+        elem->prev = liste->tail;
+        liste->tail = elem;
+        elem->data = val;
+        liste->head->prev = elem;
+        liste->nef ++;
+        return;
+    }
+}
+
+void insertPos(list* liste, int val,int pos){
+    if (pos < 0 || pos > liste->nef){
+        printf("position invalide");
+        return;
+    }
+    if(liste->head == NULL){
+        insertDebut(liste,val);
+        return;
+    }
+    else{
+        node* courant;
+        courant = liste->head;
+        for(int i = 0; i<pos-1; i++) courant = courant->next;
+        if(pos == liste->nef){
+            insertFin(liste,val);
+            return;
+        }
+        else if(pos == 0){
+            insertDebut(liste,val);
+            return;
+        }
+        else{
+            node* elem = malloc(sizeof(node));
+            if(elem == NULL) exit(EXIT_FAILURE);
+            elem->prev = courant;
+            elem->next = courant->next;
+            courant->next->prev = elem;
+            courant->next = elem;
+            elem->data = val;
+            liste->nef++;
+            return;
+        }
+    }
+}
+
+void deleteDebut(list* liste){
+    node* precedent;
+    node* current;
+    current = liste->head;
+    precedent = current;
+    if(liste->nef == 0){
+        printf("liste vide\n");
+        return;
+    }
+    else if(liste->nef == 1){
+        free(current);
+        liste->nef --;
+        liste->tail = NULL;
+        liste->head = NULL;
+
+    }
+    else{
+        current = current->next;
+        liste->tail->next = current;
+        current->prev = liste->tail;
+        liste->head = current;
+        liste->nef --;
+        free(precedent);
+        return;
+    }
+    //redundant work
+}
+
+void deleteFin(list* liste){
+    node* precedent;
+    node* current;
+    current = liste->tail;
+    precedent = current;
+    if(liste->nef == 0){
+        printf("liste vide\n");
+        return;
+    }
+    else if(liste->nef == 1){
+        free(current);
+        liste->nef --;
+        liste->tail = NULL;
+        liste->head = NULL;
+
+    }
+    else{
+        current = current->prev;
+        current->next = liste->head;
+        liste->tail = current;
+        liste->head->prev = current;
+        liste->nef --;
+        free(precedent);
+        return;
+    }
+}
+
+void deletePos(list* liste, int pos){
+    if (pos < 0 || pos >= liste->nef){
+        printf("position invalide");
+        return;
+    }
+    if(liste ->nef == 0){
+        printf("liste vide");
+        return;
+    }
+    if (pos == 0){
+        deleteDebut(liste);
+        return;
+    }
+    else if (pos == liste->nef-1){
+        deleteFin(liste);
+        return;
+    } // car courant suivant suivant n existe pas dans ma logique
+    else{
+        node* courant;
+        courant = liste->head;
+        for (int i=0 ; i<pos-1; i++)
+        {
+            courant = courant->next;
+
+        }
+        node* Del;
+        Del = courant->next;
+        courant->next->next->prev = courant;
+        courant->next = courant->next->next;
+        liste->nef --;
+        free(Del);
+    }
+}
+
+void afficherListe(list* liste){
+    if(liste->head == NULL)
+    {
+        printf("liste vide");
+        return;
+    }
+    node* ptr;
+    ptr = liste->head;
+    do{
+        printf("%d ",ptr->data);
+        ptr = ptr->next;
+    } while (ptr != liste->head);
+
+}
+
+void viderListe(list* liste)
+{
+    if(liste == NULL){
+        printf("Liste inexistant");
+        return;
+    }
+    if(liste->nef == 0){
+        printf("liste vide");
+        return;
+    } // car dans le traitement suivant ptr suivant est inexistant ce qui peut poser des problemes
+    node* ptr;
+    node* preced;
+    ptr = liste->head;
+    do {
+        preced = ptr;
+        ptr = ptr->next;
+        free(preced);
+    }while(ptr != liste->head);
+    liste->head = NULL;
+    liste->tail = NULL;
+    liste->nef = 0;
+    return;
+}
+\end{lstlisting}
+
+\subsection{Programme principal : main.c}
+
+\begin{lstlisting}[style=myCstyle, caption=Programme principal démontrant toutes les opérations]
+#include "libraries.h"
+#include <stdio.h>
+#include <stdlib.h>
+int main(void)
+{
+    //les printf sont pour suivre l'evoulution de chaque ajout synthatiquement
+list* liste= initList();
+insertDebut(liste,4);
+printf("\n");
+afficherListe(liste);
+
+insertFin(liste,0);
+printf("\n");
+afficherListe(liste);
+
+insertPos(liste,1,1);
+printf("\n");
+afficherListe(liste);
+
+
+insertDebut(liste,8);
+printf("\n");
+afficherListe(liste);
+
+insertFin(liste,4);
+printf("\n");
+afficherListe(liste);
+
+insertDebut(liste,7);
+printf("\n");
+afficherListe(liste);
+
+insertPos(liste,9,3);
+printf("\n");
+// affichage de la liste demandé dans l'excercice
+afficherListe(liste);
+
+
+printf("\n");
+deleteDebut(liste);
+printf("\n");
+afficherListe(liste);
+deletePos(liste,3);
+printf("\n");
+afficherListe(liste);
+deleteFin(liste);
+printf("\n");
+afficherListe(liste);
+
+viderListe(liste);
+printf("\nListe vide avec succees");
+return 0;
+}
+\end{lstlisting}
+
+\section{Conclusion}
+
+Ce projet a permis d'implémenter une liste doublement chaînée circulaire en C avec toutes les opérations de base : insertion au début, à la fin et à une position donnée, suppression aux mêmes positions, affichage et vidage de la liste. L'implémentation gère correctement la structure circulaire en maintenant les pointeurs \texttt{next} et \texttt{prev} de manière cohérente, et inclut des vérifications d'erreur pour la gestion de la mémoire et les cas limites (liste vide, positions invalides). Le code respecte les spécifications de l'énoncé du TP7 et démontre une bonne compréhension des structures de données dynamiques en C.
+
+\end{document}
