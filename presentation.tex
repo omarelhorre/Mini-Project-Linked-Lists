@@ -7,7 +7,7 @@
 \usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 \usepackage{pdfpages}
-
+\usepackage{float}
 % Page setup
 \geometry{margin=2.5cm}
 
@@ -60,13 +60,13 @@ Le code source complet de ce projet est disponible sur GitHub : \url{https://git
 
 \section{Énoncé - Partie 3 : Liste Circulaire Doublement Chaînée}
 
-Une liste doublement chaînée contient des nœuds reliés par deux pointeurs :
+Une liste doublement chaînée est une structure de données composée de nœuds interconnectés, où chaque nœud possède deux pointeurs :
 \begin{itemize}
-    \item \texttt{prev} (pointeur vers le précédent)
-    \item \texttt{next} (pointeur vers le suivant)
+    \item \texttt{prev} : pointeur vers le nœud précédent
+    \item \texttt{next} : pointeur vers le nœud suivant
 \end{itemize}
 
-Dans une liste circulaire, le dernier élément pointe sur le premier, et le premier pointe sur le dernier, ce qui permet de parcourir la liste indéfiniment dans les deux sens. Ainsi, il n'y a pas de NULL dans les liens internes.
+Dans une liste circulaire, la structure est fermée sur elle-même : le dernier élément pointe vers le premier, et le premier pointe vers le dernier. Cette caractéristique permet de parcourir la liste indéfiniment dans les deux sens (vers l'avant ou vers l'arrière) sans jamais rencontrer de pointeur \texttt{NULL}. Contrairement aux listes linéaires traditionnelles, tous les liens internes sont valides, ce qui simplifie certaines opérations de parcours et de manipulation.
 
 \begin{figure}[h]
 \centering
@@ -367,14 +367,28 @@ void viderListe(list* liste)
 }
     \end{lstlisting}
     
-    \item Écrire une fonction \texttt{main} qui :
+    \item Écrire une fonction \texttt{main} qui démontre toutes les opérations de la liste circulaire doublement chaînée :
     \begin{itemize}
-        \item Crée une liste vide.
-        \item Ajoute quelques éléments au début, à la fin et au milieu.
-        \item Affiche la liste.
-        \item Supprime un élément au début, à la fin et au milieu.
-        \item Affiche à nouveau la liste.
-        \item Vide la liste et affiche un message de confirmation.
+        \item Initialise une liste vide avec \texttt{initList()}.
+        \item Effectue une série d'insertions pour tester les différentes méthodes :
+        \begin{itemize}
+            \item Insère la valeur 4 au début de la liste.
+            \item Insère la valeur 0 à la fin de la liste.
+            \item Insère la valeur 1 à la 2\up{ème} position (index 1).
+            \item Insère la valeur 8 au début de la liste.
+            \item Insère la valeur 4 à la fin de la liste.
+            \item Insère la valeur 7 au début de la liste.
+            \item Insère la valeur 3 à la 4\up{ème} position (index 3).
+        \end{itemize}
+        \item Affiche la liste après chaque opération d'insertion pour suivre l'évolution de la structure.
+        \item Effectue une série de suppressions pour tester les différentes méthodes :
+        \begin{itemize}
+            \item Supprime l'élément au début de la liste.
+            \item Supprime le 4\up{ème} élément (index 3).
+            \item Supprime le dernier élément de la liste.
+        \end{itemize}
+        \item Affiche la liste après chaque opération de suppression.
+        \item Vide complètement la liste avec \texttt{viderListe()} et affiche un message de confirmation.
     \end{itemize}
     
     \begin{lstlisting}[style=myCstyle, caption=Fonction main]
@@ -410,7 +424,7 @@ insertDebut(liste,7);
 printf("\n");
 afficherListe(liste);
 
-insertPos(liste,9,3);
+insertPos(liste,3,3);
 printf("\n");
 // affichage de la liste demandé dans l'excercice
 afficherListe(liste);
@@ -738,7 +752,7 @@ insertDebut(liste,7);
 printf("\n");
 afficherListe(liste);
 
-insertPos(liste,9,3);
+insertPos(liste,3,3);
 printf("\n");
 // affichage de la liste demandé dans l'excercice
 afficherListe(liste);
@@ -761,6 +775,14 @@ return 0;
 }
 \end{lstlisting}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capture.PNG}
+    \caption{Caption}
+    \label{fig:placeholder}
+\end{figure}
+Le programme Insere 4 au debut, 0 a la fin, a la 2 eme position (1) il insere 1, 8 au debut, 4 a la fin, 7 au debut, 9 a la 4 eme position.\\
+Pour la supression il suprime du debut, le 4 eme element , le dernier element, puis il vide la liste 
 \section{Conclusion}
 
 Ce projet a permis d'implémenter une liste doublement chaînée circulaire en C avec toutes les opérations de base : insertion au début, à la fin et à une position donnée, suppression aux mêmes positions, affichage et vidage de la liste. L'implémentation gère correctement la structure circulaire en maintenant les pointeurs \texttt{next} et \texttt{prev} de manière cohérente, et inclut des vérifications d'erreur pour la gestion de la mémoire et les cas limites (liste vide, positions invalides). Le code respecte les spécifications de l'énoncé du TP7 et démontre une bonne compréhension des structures de données dynamiques en C.
